@@ -1,7 +1,7 @@
 import EmployeeProfile from "./pages/EmployeeProfile";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";

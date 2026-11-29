@@ -1,0 +1,69 @@
+name: Stock Management CI
+
+# When should the pipeline execute?
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+# Permissions granted to the workflow
+permissions:
+  contents: read
+
+jobs:
+
+  # BACKEND CHECK
+  backend-check:
+    name: Backend Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        working-directory: backend
+        run: |
+          find src -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+
+
+  # FRONTEND CHECK
+  frontend-check:
+    name: Frontend Lint and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

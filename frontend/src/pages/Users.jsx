@@ -34,8 +34,23 @@ function Users() {
     };
 
     useEffect(() => {
-        fetchUsers();
-    }, []);
+    const loadUsers = async () => {
+        try {
+            const response = await api.get("/users");
+
+            const data = response.data;
+
+            setUsers(Array.isArray(data) ? data : data.users || []);
+            setError("");
+        } catch (err) {
+            setError(err.response?.data?.message || "Unable to load users.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    loadUsers();
+}, []);
 
     const handleChange = (e) => {
         setForm({

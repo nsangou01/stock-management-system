@@ -53,8 +53,42 @@ function StockMovements() {
     };
 
     useEffect(() => {
-        fetchData();
-    }, []);
+    const loadData = async () => {
+        try {
+            const [productsResponse, movementsResponse] =
+                await Promise.all([
+                    api.get("/products"),
+                    api.get("/stock-movements"),
+                ]);
+
+            const productData = productsResponse.data;
+            const movementData = movementsResponse.data;
+
+            setProducts(
+                Array.isArray(productData)
+                    ? productData
+                    : productData.products || []
+            );
+
+            setMovements(
+                Array.isArray(movementData)
+                    ? movementData
+                    : movementData.movements || []
+            );
+
+            setError("");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load stock information."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    loadData();
+}, []);
 
     const handleChange = (e) => {
         setForm({

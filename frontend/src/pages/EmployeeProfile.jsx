@@ -15,7 +15,26 @@ function EmployeeProfile() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    useEffect(() => {
+        useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await api.get("/users/me");
+
+                const user = response.data.user || response.data;
+
+                setProfile({
+                    full_name: user.full_name || "",
+                    email: user.email || "",
+                });
+            } catch (err) {
+                setError(
+                    err.response?.data?.message || "Unable to load your profile."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
         fetchProfile();
     }, []);
 

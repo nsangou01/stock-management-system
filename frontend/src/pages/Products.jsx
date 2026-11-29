@@ -23,7 +23,6 @@ function Products() {
     // Load products from the backend
     const fetchProducts = async () => {
         try {
-            setLoading(true);
 
             const response = await api.get("/products");
 
@@ -46,9 +45,32 @@ function Products() {
         }
     };
 
-    useEffect(() => {
-        fetchProducts();
-    }, []);
+   useEffect(() => {
+    const loadProducts = async () => {
+        try {
+            const response = await api.get("/products");
+
+            const data = response.data;
+
+            setProducts(
+                Array.isArray(data)
+                    ? data
+                    : data.products || []
+            );
+
+            setError("");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load products."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    loadProducts();
+}, []);
 
     // Handle form input
     const handleChange = (e) => {
